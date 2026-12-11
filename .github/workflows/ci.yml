@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: 34j/.github/.github/workflows/python-package-ci.yml@4b672e6833ffe6204b173099bee0a7fdbfaa34c9 # main
+    uses: 34j/.github/.github/workflows/python-package-ci.yml@c82f5ee70f86e55e9bcfa743ca19670a0ac396fd # main
     permissions:
       attestations: write
       contents: write
