@@ -65,3 +65,14 @@ class TestMain(TestCase):
         config_json["train"]["epochs"] = 1
         config_path.write_text(json.dumps(config_json), "utf-8")
         train(config_path, "tests/logs/44k")
+
+    def test_plot_to_numpy(self):
+        import numpy as np
+
+        from so_vits_svc_fork.utils import plot_data_to_numpy, plot_spectrogram_to_numpy
+
+        x = np.linspace(0, 1, 50)
+        for image in (plot_spectrogram_to_numpy(np.ones((80, 50))), plot_data_to_numpy(x, x)):
+            self.assertEqual(image.dtype, np.uint8)
+            self.assertEqual(image.shape, (200, 1000, 4))
+            self.assertTrue((image[..., 3] == 255).all())
