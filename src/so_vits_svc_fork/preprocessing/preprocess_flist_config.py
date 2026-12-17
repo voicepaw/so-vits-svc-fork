@@ -38,7 +38,7 @@ def preprocess_config(
         spk_id += 1
         paths = []
         for path in tqdm(list((input_dir / speaker).rglob("*.wav"))):
-            if get_duration(filename=path) < 0.3:
+            if get_duration(path=path) < 0.3:
                 LOG.warning(f"skip {path} because it is too short.")
                 continue
             paths.append(path)
