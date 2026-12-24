@@ -365,9 +365,8 @@ def plot_spectrogram_to_numpy(spectrogram: ndarray) -> ndarray:
     plt.tight_layout()
 
     fig.canvas.draw()
-    data = np.fromstring(fig.canvas.tostring_argb(), dtype=np.uint8, sep="")
-    data = data.reshape(fig.canvas.get_width_height()[::-1] + (4,))
-    plt.close()
+    data = np.asarray(fig.canvas.buffer_rgba()).copy()
+    plt.close(fig)
     return data
 
 
@@ -412,9 +411,8 @@ def plot_data_to_numpy(x: ndarray, y: ndarray) -> ndarray:
     plt.tight_layout()
 
     fig.canvas.draw()
-    data = np.fromstring(fig.canvas.tostring_argb(), dtype=np.uint8, sep="")
-    data = data.reshape(fig.canvas.get_width_height()[::-1] + (4,))
-    plt.close()
+    data = np.asarray(fig.canvas.buffer_rgba()).copy()
+    plt.close(fig)
     return data
 
 
