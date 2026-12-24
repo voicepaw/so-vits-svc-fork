@@ -2723,7 +2723,7 @@ wheels = [
 
 [[package]]
 name = "so-vits-svc-fork"
-version = "4.3.0"
+version = "4.3.1"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
