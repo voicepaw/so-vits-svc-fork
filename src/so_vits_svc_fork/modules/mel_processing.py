@@ -90,9 +90,9 @@ hann_window = {}
 
 def spectrogram_torch(y, hps, center=False):
     if torch.min(y) < -1.0:
-        LOG.info("min value is ", torch.min(y))
+        LOG.info(f"min value is {torch.min(y)}")
     if torch.max(y) > 1.0:
-        LOG.info("max value is ", torch.max(y))
+        LOG.info(f"max value is {torch.max(y)}")
     n_fft = hps.data.filter_length
     hop_size = hps.data.hop_length
     win_size = hps.data.win_length
