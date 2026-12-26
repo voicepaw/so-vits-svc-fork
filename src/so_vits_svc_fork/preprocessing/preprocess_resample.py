@@ -104,6 +104,7 @@ def preprocess_resample(
     """Preprocess audio files in input_dir and save them to output_dir."""
 
     out_paths = []
+    speaker_in_paths = []
     in_paths = list(input_dir.rglob("*.*"))
     if not in_paths:
         raise ValueError(f"No audio files found in {input_dir}")
@@ -125,9 +126,10 @@ def preprocess_resample(
         out_path = output_dir / speaker_name / file_name
         out_path = _get_unique_filename(out_path, out_paths)
         out_path.parent.mkdir(parents=True, exist_ok=True)
+        speaker_in_paths.append(in_path)
         out_paths.append(out_path)
 
-    in_and_out_paths = list(zip(in_paths, out_paths))
+    in_and_out_paths = list(zip(speaker_in_paths, out_paths))
 
     with tqdm_joblib(desc="Preprocessing", total=len(in_and_out_paths)):
         Parallel(n_jobs=n_jobs)(

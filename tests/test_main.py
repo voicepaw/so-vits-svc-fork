@@ -54,6 +54,29 @@ class TestMain(TestCase):
 
         preprocess_hubert_f0("tests/dataset/44k", "tests/configs/44k/config.json")
 
+    def test_preprocess_resample_keeps_files_with_their_speaker(self):
+        from tempfile import TemporaryDirectory
+
+        import numpy as np
+        import soundfile
+
+        from so_vits_svc_fork.preprocessing.preprocess_resample import (
+            preprocess_resample,
+        )
+
+        with TemporaryDirectory() as tmp:
+            input_dir, output_dir = Path(tmp) / "in", Path(tmp) / "out"
+            for speaker, amplitude in (("alice", 0.5), ("j.doe", -0.5)):
+                (input_dir / speaker).mkdir(parents=True)
+                soundfile.write(input_dir / speaker / "1.wav", np.full(22050, amplitude), 44100)
+            (input_dir / ".DS_Store").write_bytes(b"Finder metadata")
+
+            preprocess_resample(input_dir, output_dir, 44100, n_jobs=1, top_db=60)
+
+            for speaker, sign in (("alice", 1), ("j.doe", -1)):
+                audio, _ = soundfile.read(output_dir / speaker / "1.wav")
+                self.assertGreater(sign * audio.mean(), 0.9)
+
     def test_train(self):
         if not IS_COLAB:
             raise SkipTest("Skip training test on non-colab")
