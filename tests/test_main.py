@@ -76,3 +76,24 @@ class TestMain(TestCase):
             self.assertEqual(image.dtype, np.uint8)
             self.assertEqual(image.shape, (200, 1000, 4))
             self.assertTrue((image[..., 3] == 255).all())
+
+    def test_download_file_http_error(self):
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        import requests
+
+        from so_vits_svc_fork.utils import download_file, ensure_pretrained_model
+
+        response = requests.Response()
+        response.status_code = 404
+        response.raw = BytesIO(b"Not Found")
+        url = "https://example.invalid/G_0.pth"
+        with TemporaryDirectory() as tmp, patch("requests.get", return_value=response):
+            path = Path(tmp) / "G_0.pth"
+            with self.assertRaises(requests.HTTPError):
+                download_file(url, path)
+            with self.assertRaises(requests.HTTPError):
+                ensure_pretrained_model(tmp, {"G_0.pth": url})
+            self.assertFalse(path.exists())

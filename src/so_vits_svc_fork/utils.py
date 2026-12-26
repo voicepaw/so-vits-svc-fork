@@ -71,6 +71,7 @@ def download_file(
             raise FileExistsError(f"{filepath} already exists")
     temppath.unlink(missing_ok=True)
     resp = requests.get(url, stream=True)
+    resp.raise_for_status()
     total = int(resp.headers.get("content-length", 0))
     kwargs = dict(
         total=total,
@@ -124,6 +125,9 @@ def ensure_pretrained_model(folder_path: Path | str, type_: str | dict[str, str]
                 for i, (filename, url) in enumerate(type_.items())
             ])
             return tuple(folder_path / filename for filename in type_.values())
+        except requests.HTTPError:
+            # do not train from scratch because a configured URL is wrong or unavailable
+            raise
         except Exception as e:
             LOG.error(f"Failed to download {type_}")
             LOG.exception(e)
