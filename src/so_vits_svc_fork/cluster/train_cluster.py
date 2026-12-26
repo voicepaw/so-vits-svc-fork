@@ -107,7 +107,10 @@ def main(
     def train_cluster_(input_path: Path, **kwargs: Any) -> tuple[str, dict]:
         return input_path.stem, train_cluster(input_path, **kwargs)
 
-    with tqdm_joblib(desc="Training clusters", total=len(list(input_dir.iterdir()))):
+    speaker_dirs = [path for path in input_dir.iterdir() if path.is_dir()]
+    if not speaker_dirs:
+        raise ValueError(f"No speaker folders found in {input_dir}")
+    with tqdm_joblib(desc="Training clusters", total=len(speaker_dirs)):
         parallel_result = Parallel(n_jobs=-1)(
             delayed(train_cluster_)(
                 speaker_name,
@@ -117,7 +120,7 @@ def main(
                 partial_fit=partial_fit,
                 verbose=verbose,
             )
-            for speaker_name in input_dir.iterdir()
+            for speaker_name in speaker_dirs
         )
     assert parallel_result is not None
     checkpoint = dict(parallel_result)

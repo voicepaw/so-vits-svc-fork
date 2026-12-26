@@ -66,6 +66,41 @@ class TestMain(TestCase):
         config_path.write_text(json.dumps(config_json), "utf-8")
         train(config_path, "tests/logs/44k")
 
+    def test_files_next_to_speaker_folders_are_not_speakers(self):
+        from tempfile import TemporaryDirectory
+
+        import numpy as np
+        import soundfile
+        import torch
+
+        from so_vits_svc_fork.cluster.train_cluster import main
+        from so_vits_svc_fork.preprocessing.preprocess_flist_config import (
+            preprocess_config,
+        )
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config_args = (root / "train.txt", root / "val.txt", root / "test.txt", root / "config.json", "so-vits-svc-4.0v1")
+            (root / "in" / "alice").mkdir(parents=True)
+            (root / "in" / ".DS_Store").write_bytes(b"Finder metadata")
+            for i in range(5):
+                soundfile.write(root / "in" / "alice" / f"{i}.wav", np.zeros(22050), 44100)
+                torch.save({"content": torch.rand(4, 10)}, root / "in" / "alice" / f"{i}.wav.data.pt")
+
+            preprocess_config(root / "in", *config_args)
+            main(root / "in", root / "kmeans.pt", n_clusters=2)
+
+            self.assertEqual(json.loads((root / "config.json").read_text("utf-8"))["spk"], {"alice": 0})
+            self.assertEqual(list(torch.load(root / "kmeans.pt", weights_only=False)), ["alice"])
+
+            # audio files without a speaker folder
+            (root / "flat").mkdir()
+            soundfile.write(root / "flat" / "0.wav", np.zeros(22050), 44100)
+            with self.assertRaises(ValueError):
+                preprocess_config(root / "flat", *config_args)
+            with self.assertRaises(ValueError):
+                main(root / "flat", root / "kmeans.pt", n_clusters=2)
+
     def test_plot_to_numpy(self):
         import numpy as np
 

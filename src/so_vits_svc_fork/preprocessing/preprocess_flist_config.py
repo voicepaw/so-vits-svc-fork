@@ -34,6 +34,8 @@ def preprocess_config(
     spk_id = 0
     random = np.random.RandomState(1234)
     for speaker in os.listdir(input_dir):
+        if not (input_dir / speaker).is_dir():
+            continue
         spk_dict[speaker] = spk_id
         spk_id += 1
         paths = []
@@ -48,6 +50,8 @@ def preprocess_config(
         train += paths[2:-2]
         val += paths[:2]
         test += paths[-2:]
+    if not spk_dict:
+        raise ValueError(f"No speaker folders found in {input_dir}")
 
     LOG.info(f"Writing {train_list_path}")
     train_list_path.parent.mkdir(parents=True, exist_ok=True)
