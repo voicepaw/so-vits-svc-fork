@@ -389,11 +389,11 @@ class Crossfader:
 
         if len(infer_audio_concat) != len(input_audio_concat):
             raise ValueError(f"Inferred audio length ({len(infer_audio_concat)}) should be equal to input audio length ({len(input_audio_concat)}).")
-        infer_audio_to_use = infer_audio_concat[
-            -(self.sola_search_len + self.crossfade_len + input_audio_len + self.additional_infer_after_len) : -self.additional_infer_after_len
+        infer_audio_to_use = infer_audio_concat[: len(infer_audio_concat) - self.additional_infer_after_len][
+            -(self.sola_search_len + self.crossfade_len + input_audio_len) :
         ]
         assert len(infer_audio_to_use) == input_audio_len + self.sola_search_len + self.crossfade_len, (
-            f"{len(infer_audio_to_use)} != {input_audio_len + self.sola_search_len + self.cross_fade_len}"
+            f"{len(infer_audio_to_use)} != {input_audio_len + self.sola_search_len + self.crossfade_len}"
         )
         _audio = sola_crossfade(
             self.last_infered_left,

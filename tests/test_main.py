@@ -26,6 +26,24 @@ class TestMain(TestCase):
 
         # infer("tests/dataset_raw/34j/1.wav", "tests/configs/config.json", "tests/logs/44k")
 
+    def test_crossfader_without_additional_infer_after(self):
+        import numpy as np
+
+        from so_vits_svc_fork.inference.core import Crossfader
+
+        crossfader = Crossfader(
+            crossfade_len=384,
+            additional_infer_before_len=200,
+            additional_infer_after_len=0,
+            sola_search_len=100,
+        )
+        audio = np.random.default_rng(0).standard_normal(3000, dtype=np.float32)
+        result = np.concatenate([crossfader.process(block) for block in np.split(audio, 3)])
+
+        # the base class returns its input, so the result is the delayed input
+        delay = 384 + 100
+        np.testing.assert_allclose(result[delay:], audio[:-delay], atol=1e-6)
+
     def test_preprocess(self):
         from so_vits_svc_fork.preprocessing.preprocess_resample import (
             preprocess_resample,
