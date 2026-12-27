@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
+import re
 from copy import copy
 from logging import getLogger
 from pathlib import Path
@@ -126,6 +127,13 @@ def after_inference(window: sg.Window, path: Path, auto_play: bool, output_path:
         LOG.exception(e)
 
 
+def _model_sort_key(path: Path) -> tuple[int, int, str]:
+    match = re.fullmatch(r"G_(\d+)\.pth", path.name)
+    if match is not None:
+        return (1, int(match.group(1)), path.name)
+    return (0, 0, path.name)
+
+
 def main():
     LOG.info(f"version: {__version__}")
 
@@ -147,7 +155,7 @@ def main():
     )
     sg.theme("Very Dark")
 
-    model_candidates = sorted(Path("./logs/44k/").glob("G_*.pth"))
+    model_candidates = sorted(Path("./logs/44k/").glob("G_*.pth"), key=_model_sort_key)
 
     frame_contents = {
         "Paths": [
