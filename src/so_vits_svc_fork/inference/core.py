@@ -260,10 +260,12 @@ class Svc:
             else:
                 # pad
                 pad_len = int(sr * pad_seconds)
+                # the model only returns whole hops, so fill up the last one
+                hop_fill_len = -(len(chunk.audio) + 2 * pad_len) % self.hop_size
                 audio_chunk_pad = np.concatenate([
                     np.zeros([pad_len], dtype=np.float32),
                     chunk.audio,
-                    np.zeros([pad_len], dtype=np.float32),
+                    np.zeros([pad_len + hop_fill_len], dtype=np.float32),
                 ])
                 audio_chunk_pad_infer_tensor, _ = self.infer(
                     speaker,
@@ -275,9 +277,7 @@ class Svc:
                     f0_method=f0_method,
                 )
                 audio_chunk_pad_infer = audio_chunk_pad_infer_tensor.cpu().numpy()
-                pad_len = int(self.target_sample * pad_seconds)
-                cut_len_2 = (len(audio_chunk_pad_infer) - len(chunk.audio)) // 2
-                audio_chunk_infer = audio_chunk_pad_infer[cut_len_2 : cut_len_2 + len(chunk.audio)]
+                audio_chunk_infer = audio_chunk_pad_infer[pad_len : pad_len + len(chunk.audio)]
 
                 # add fade
                 # fade_len = int(self.target_sample * fade_seconds)
